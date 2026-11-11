@@ -315,10 +315,8 @@ function AlbumSearch({ onSelect }: { onSelect: (result: DiscogsResult) => void }
     debounceRef.current = setTimeout(async () => {
       setLoading(true);
       try {
-        const res = await fetch(
-          `https://api.discogs.com/database/search?q=${encodeURIComponent(query)}&type=release&per_page=8&key=fSGihGImJpNFVeOjwqSQ&secret=gEMophFbBTCKbHxAiVdblENWRxxCUcjn`,
-          { headers: { "User-Agent": "MusicListenJournal/1.0" } }
-        );
+        const res = await fetch(`/api/search?q=${encodeURIComponent(query)}`);
+        if (!res.ok) throw new Error(`Search failed: ${res.status}`);
         const data = await res.json();
         setResults(data.results ?? []);
         setOpen(true);

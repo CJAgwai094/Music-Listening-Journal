@@ -76,6 +76,38 @@ app.get("/api/entry", async (req, res) => {
   }
 });
 
+app.get("/api/search", requireAdmin, async (req, res) => {
+  const q = String(req.query.q ?? "").trim();
+  if (!q) return res.json({ results: [] });
+
+  const base =
+    `https://api.discogs.com/database/search?q=${encodeURIComponent(q)}&per_page=8` +
+    `&key=${process.env.DISCOGS_KEY}&secret=${process.env.DISCOGS_SECRET}`;
+  const headers = { "User-Agent": "MusicListenJournal/1.0" };
+
+  try {
+    const [masters, releases] = await Promise.all([
+      fetch(`${base}&type=master`, { headers }).then((r) => r.json()),
+      fetch(`${base}&type=release`, { headers }).then((r) => r.json()),
+    ]);
+
+    const seen = new Set();
+    const results = [...(masters.results ?? []), ...(releases.results ?? [])]
+      .filter((r) => {
+        const key = r.title.toLowerCase();
+        if (seen.has(key)) return false;
+        seen.add(key);
+        return true;
+      })
+      .slice(0, 10);
+
+    res.json({ results });
+  } catch (err) {
+    console.error(err);
+    res.status(502).json({ error: "Search failed" });
+  }
+});
+
 app.post("/api/entry", requireAdmin, async (req, res) => {
   try {
     await pool.query( "INSERT INTO entries (entry_id, data) VALUES ($1, $2) ON CONFLICT (entry_id) DO NOTHING", [String(req.body.id), req.body]);
