@@ -316,7 +316,7 @@ function AlbumSearch({ onSelect }: { onSelect: (result: DiscogsResult) => void }
       setLoading(true);
       try {
         const res = await fetch(
-          `https://api.discogs.com/database/search?q=${encodeURIComponent(query)}&type=master&per_page=8&key=fSGihGImJpNFVeOjwqSQ&secret=gEMophFbBTCKbHxAiVdblENWRxxCUcjn`,
+          `https://api.discogs.com/database/search?q=${encodeURIComponent(query)}&type=release&per_page=8&key=fSGihGImJpNFVeOjwqSQ&secret=gEMophFbBTCKbHxAiVdblENWRxxCUcjn`,
           { headers: { "User-Agent": "MusicListenJournal/1.0" } }
         );
         const data = await res.json();
