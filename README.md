@@ -6,4 +6,4 @@
   ## Running the code
 
   hosted with vercel.
- [https://music-listening-journal-umber.vercel.app/](https://cjmusicjournal.vercel.app/)
+  https://cjmusicjournal.vercel.app/
